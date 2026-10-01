@@ -145,7 +145,7 @@ public class ErrorResponseContractTest extends IntegrationTest {
         Auction auction = auctionRepository.save(Auctions.active());
         Lot lot = lotRepository.save(Lots.openFor(
                 auction, category, new BigDecimal("1000.00"), new BigDecimal("100.00")));
-        User user = userRepository.save(Users.any());
+        User user = userRepository.save(Users.bidder("john.doe@email.com"));
 
         String token = Tokens.signedByAppKey().build();
         BidRequest belowMinimum = new BidRequest( new BigDecimal("500.00"), user.getId());

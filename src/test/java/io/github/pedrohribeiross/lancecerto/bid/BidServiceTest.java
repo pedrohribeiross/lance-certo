@@ -59,7 +59,7 @@ class BidServiceTest {
 
             Lot lot = makeLotWithAuction(AuctionStatus.ACTIVE);
 
-            User user = Users.any();
+            User user = Users.bidder("john.doe@email.com");
             BidRequest request = new BidRequest(new BigDecimal("12000"), userId);
             Bid bid = new Bid();
             BidResponse expected = mock(BidResponse.class);
