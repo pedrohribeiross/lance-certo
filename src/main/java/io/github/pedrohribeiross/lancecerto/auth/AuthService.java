@@ -19,13 +19,13 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
 
     @Transactional
-    public RegisterResponse register(RegisterRequest registerRequest) {
-        boolean emailAlreadyExist = userRepository.existsByEmail(registerRequest.email());
+    public RegisterResponse register(RegisterRequest request) {
+        boolean emailAlreadyExist = userRepository.existsByEmail(request.email());
         if (emailAlreadyExist) {
             throw new EmailAlreadyRegisteredException();
         }
-        String passwordHash = passwordEncoder.encode(registerRequest.password());
-        User newBidder = User.newBidder(registerRequest.name(), registerRequest.email(), passwordHash);
+        String passwordHash = passwordEncoder.encode(request.password());
+        User newBidder = User.newBidder(request.name(), request.email(), passwordHash);
 
         return authMapper.toRegisterResponse(userRepository.save(newBidder));
     }
