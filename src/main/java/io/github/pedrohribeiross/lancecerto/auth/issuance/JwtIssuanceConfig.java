@@ -1,4 +1,4 @@
-package io.github.pedrohribeiross.lancecerto.security;
+package io.github.pedrohribeiross.lancecerto.auth.issuance;
 
 import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.JWKSet;

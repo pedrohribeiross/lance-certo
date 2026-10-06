@@ -16,6 +16,9 @@ spring:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
 
 jwt:
+  issuer: "lancecerto"
+  access-token:
+    ttl: PT1H
   public:
     key: classpath:app.pub
   private:
