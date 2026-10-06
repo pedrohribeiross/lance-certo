@@ -18,7 +18,7 @@ public class TokenBuilder {
     private List<String> roles = List.of();
     private Instant issuedAt = clock.instant();
     private Duration expired = Duration.ofHours(1);
-    private String issuer;
+    private String issuer = "lancecerto";
 
     public TokenBuilder(TestTokenFactory tokenFactory) {
         this.tokenFactory = tokenFactory;
