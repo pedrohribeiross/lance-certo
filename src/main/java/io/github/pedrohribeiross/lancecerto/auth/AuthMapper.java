@@ -1,5 +1,7 @@
 package io.github.pedrohribeiross.lancecerto.auth;
 
+import io.github.pedrohribeiross.lancecerto.auth.dto.IssuedToken;
+import io.github.pedrohribeiross.lancecerto.auth.dto.LoginResponse;
 import io.github.pedrohribeiross.lancecerto.auth.dto.RegisterResponse;
 import io.github.pedrohribeiross.lancecerto.user.User;
 import org.springframework.stereotype.Component;
@@ -16,6 +18,16 @@ public class AuthMapper {
                 entity.getEmail(),
                 entity.getRole(),
                 entity.getQualificationStatus()
+        );
+    }
+
+    public LoginResponse toLoginResponse(IssuedToken issuedToken){
+        if (issuedToken == null) return null;
+
+        return new LoginResponse(
+                issuedToken.value(),
+                "Bearer",
+                issuedToken.expiresIn().toSeconds()
         );
     }
 }

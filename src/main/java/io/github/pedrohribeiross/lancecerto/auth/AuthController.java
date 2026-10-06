@@ -1,5 +1,7 @@
 package io.github.pedrohribeiross.lancecerto.auth;
 
+import io.github.pedrohribeiross.lancecerto.auth.dto.LoginRequest;
+import io.github.pedrohribeiross.lancecerto.auth.dto.LoginResponse;
 import io.github.pedrohribeiross.lancecerto.auth.dto.RegisterRequest;
 import io.github.pedrohribeiross.lancecerto.auth.dto.RegisterResponse;
 import jakarta.validation.Valid;
@@ -21,5 +23,10 @@ public class AuthController {
     @PostMapping("register")
     public ResponseEntity<RegisterResponse> register(@RequestBody @Valid RegisterRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.register(request));
+    }
+
+    @PostMapping("login")
+    public ResponseEntity<LoginResponse> login(@RequestBody @Valid LoginRequest request) {
+        return ResponseEntity.ok().body(service.login(request));
     }
 }
