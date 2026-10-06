@@ -1,5 +1,6 @@
 package io.github.pedrohribeiross.lancecerto.auth.dto;
 
+import io.github.pedrohribeiross.lancecerto.user.Emails;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -20,7 +21,7 @@ public record RegisterRequest(
 ) {
 
     public RegisterRequest {
-        email = email != null ? email.trim().toLowerCase(Locale.ROOT) : null;
+        email = Emails.normalize(email);
     }
 
     @Override
