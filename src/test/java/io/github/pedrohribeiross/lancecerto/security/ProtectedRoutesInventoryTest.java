@@ -1,6 +1,7 @@
 package io.github.pedrohribeiross.lancecerto.security;
 
 import io.github.pedrohribeiross.lancecerto.support.IntegrationTest;
+import io.github.pedrohribeiross.lancecerto.support.security.Tokens;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.http.HttpMethod;
@@ -62,7 +63,7 @@ public class ProtectedRoutesInventoryTest extends IntegrationTest {
         );
     }
 
-    static Stream<Route> protectedRoutes() {
+    static Stream<Route> managementRoutes(){
         return Stream.of(
                 Route.post("/auctions"),
                 Route.put("/auctions/" + ANY_UUID),
@@ -71,9 +72,16 @@ public class ProtectedRoutesInventoryTest extends IntegrationTest {
                 Route.post("/auctions/" + ANY_UUID + "/lots"),
                 Route.put("/lots/" + ANY_UUID),
                 Route.patch("/lots/" + ANY_UUID + "/status"),
-                Route.delete("/lots/" + ANY_UUID),
-                Route.post("/lots/" + ANY_UUID + "/bids")
+                Route.delete("/lots/" + ANY_UUID)
         );
+    }
+
+    static Stream<Route> biddingRoutes() {
+        return Stream.of(Route.post("/lots/" + ANY_UUID + "/bids"));
+    }
+
+    static Stream<Route> protectedRoutes() {
+        return Stream.concat(managementRoutes(), biddingRoutes());
     }
 
     @ParameterizedTest(name = "{0} should return a 200 response when the public collection route is requested without a token")
@@ -97,6 +105,24 @@ public class ProtectedRoutesInventoryTest extends IntegrationTest {
         mockMvc.perform(build(route))
                 .andExpect(unauthorizedErrorResponse())
                 .andExpect(hasOnlyErrorResponseFields());
+    }
+
+    @ParameterizedTest(name = "{0} should return a 403 response when requested by a BIDDER")
+    @MethodSource("managementRoutes")
+    void shouldReturnForbiddenResponseWhenManagementRouteIsRequestedByABidder(Route route) throws Exception {
+        String token = Tokens.bidder().build();
+
+        mockMvc.perform(withToken(build(route), token))
+                .andExpect(forbiddenErrorResponse());
+    }
+
+    @ParameterizedTest(name = "{0} should return a 403 response when requested by an ADMIN")
+    @MethodSource("biddingRoutes")
+    void shouldReturnForbiddenResponseWhenBiddingRouteIsRequestedByAnAdmin(Route route) throws Exception {
+        String token = Tokens.admin().build();
+
+        mockMvc.perform(withToken(build(route), token))
+                .andExpect(forbiddenErrorResponse());
     }
 
     private MockHttpServletRequestBuilder build(Route route) {

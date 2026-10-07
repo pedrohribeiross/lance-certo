@@ -28,8 +28,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.UUID;
 
-import static io.github.pedrohribeiross.lancecerto.support.web.ErrorResponseMatchers.errorResponse;
-import static io.github.pedrohribeiross.lancecerto.support.web.ErrorResponseMatchers.hasOnlyErrorResponseFields;
+import static io.github.pedrohribeiross.lancecerto.support.web.ErrorResponseMatchers.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -53,7 +52,7 @@ public class ErrorResponseContractTest extends IntegrationTest {
     @Test
     @DisplayName("Should return a 400 response in the error envelope with field errors when the auction request is invalid")
     void shouldReturnBadRequestEnvelopeWithFieldErrorsWhenAuctionRequestIsInvalid() throws Exception {
-        String token = Tokens.signedByAppKey().build();
+        String token = Tokens.admin().build();
 
         mockMvc.perform(withToken(post("/auctions"), token)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -70,7 +69,7 @@ public class ErrorResponseContractTest extends IntegrationTest {
                 .andExpect(status().isUnauthorized())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
 
-        String badRequestBody = mockMvc.perform(withToken(post("/auctions"), Tokens.signedByAppKey().build())
+        String badRequestBody = mockMvc.perform(withToken(post("/auctions"), Tokens.admin().build())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(AuctionRequests.withTitle(""))))
                 .andExpect(status().isBadRequest())
@@ -83,7 +82,7 @@ public class ErrorResponseContractTest extends IntegrationTest {
     @Test
     @DisplayName("Should return a 400 response with the error envelope when the request body is invalid or malformed")
     void shouldReturnBadRequestWithErrorEnvelopeWhenRequestBodyIsInvalidOrMalformed() throws Exception {
-        String token = Tokens.signedByAppKey().build();
+        String token = Tokens.admin().build();
 
         mockMvc.perform(withToken(post("/auctions"), token))
                 .andExpect(errorResponse(HttpStatus.BAD_REQUEST))
@@ -123,7 +122,7 @@ public class ErrorResponseContractTest extends IntegrationTest {
     @Test
     @DisplayName("Should return a 409 response with the error envelope when the auction status transition is invalid")
     void shouldReturnConflictWithErrorEnvelopeWhenAuctionStatusTransitionIsInvalid() throws Exception {
-        String token = Tokens.signedByAppKey().build();
+        String token = Tokens.admin().build();
         String auctionId = createAuction(token);
 
         // Arranjo: leva o leilão a um estado terminal
@@ -147,8 +146,8 @@ public class ErrorResponseContractTest extends IntegrationTest {
                 auction, category, new BigDecimal("1000.00"), new BigDecimal("100.00")));
         User user = userRepository.save(Users.bidder("john.doe@email.com"));
 
-        String token = Tokens.signedByAppKey().build();
-        BidRequest belowMinimum = new BidRequest( new BigDecimal("500.00"), user.getId());
+        String token = Tokens.bidder().build();
+        BidRequest belowMinimum = new BidRequest(new BigDecimal("500.00"), user.getId());
 
         // Ação + verificação
         mockMvc.perform(withToken(post("/lots/{lotId}/bids", lot.getId()), token)
@@ -156,6 +155,17 @@ public class ErrorResponseContractTest extends IntegrationTest {
                         .content(toJson(belowMinimum)))
                 .andExpect(errorResponse(HttpStatus.UNPROCESSABLE_CONTENT))
                 .andExpect(hasOnlyErrorResponseFields());
+    }
+
+    @Test
+    @DisplayName("Should return a 403 response with the error envelope when the bidder creates an auction")
+    void shouldReturnForbiddenWithErrorEnvelopeWhenBidderCreatesAuction() throws Exception {
+        String token = Tokens.bidder().build();
+
+        mockMvc.perform(withToken(post("/auctions"), token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(toJson(AuctionRequests.withTitle("any title"))))
+                .andExpect(forbiddenErrorResponse());
     }
 
     private static void assertIsoTimestamp(String json) {

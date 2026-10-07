@@ -50,7 +50,7 @@ public class SecurityFilterChainTest extends IntegrationTest {
     @Test
     @DisplayName("Should maintain the previous behavior when a valid token is provided")
     void shouldMaintainPreviousBehaviorWhenValidTokenIsProvided() throws Exception {
-        String token = Tokens.signedByAppKey().build();
+        String token = Tokens.admin().build();
         String body = toJson(AuctionRequests.valid());
 
         mockMvc.perform(withToken(post("/auctions"), token)
