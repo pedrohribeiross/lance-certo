@@ -39,6 +39,14 @@ public final class ErrorResponseMatchers {
         };
     }
 
+    public static ResultMatcher forbiddenErrorResponse() {
+        return result -> {
+            errorResponse(HttpStatus.FORBIDDEN).match(result);
+            jsonPath("$.message").value(AuthErrorMessages.ACCESS_DENIED).match(result);
+            jsonPath("$.fieldErrors").doesNotHaveJsonPath().match(result);
+        };
+    }
+
     public static ResultMatcher hasOnlyErrorResponseFields() {
         return result -> {
             String json = result.getResponse().getContentAsString(StandardCharsets.UTF_8);

@@ -16,4 +16,12 @@ public final class Tokens {
     public static TokenBuilder signedByAnotherKey() {
         return new TokenBuilder(ROGUE);
     }
+
+    public static TokenBuilder admin() {
+        return signedByAppKey().roles("ADMIN");
+    }
+
+    public static TokenBuilder bidder() {
+        return signedByAppKey().roles("BIDDER");
+    }
 }
